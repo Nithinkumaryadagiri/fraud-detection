@@ -85,6 +85,6 @@ Airflow runs via Docker Compose from the `airflow/` folder (`docker-compose.yml`
 
 ## Current status / known limitations
 
-- **No live demo is currently deployed.** The previously linked Vercel URL returns 404, and `frontend/config.js` still contains the placeholder `https://YOUR-APP-NAME.onrender.com`, so the frontend cannot reach a backend until a real API URL is configured.
+- **The frontend is deployed but its backend is not reachable.** The static frontend is live at https://fraud-detection-lake.vercel.app, but `frontend/config.js` still contains the placeholder `https://YOUR-APP-NAME.onrender.com`, so the page reports "API offline" and predictions cannot run until a real backend URL is configured.
 - **CI/CD is not finished.** `.github/workflows/deploy.yml` is still the assignment's TODO skeleton (jobs without steps, triggered on a `prod` branch), so no automated test or deploy pipeline runs yet.
 - The model is trained on synthetic data with a simplified fraud pattern; it is a learning project, not a production fraud system.
