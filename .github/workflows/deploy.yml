@@ -1,4 +1,4 @@
-# GitHub Actions – CI/CD Pipeline
+# GitHub Actions - CI/CD Pipeline
 # Fraud Detection API
 #
 # This workflow must:
@@ -14,17 +14,41 @@ on:
   pull_request:
     branches:
       - prod
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      # TODO: write the steps to install dependencies, train the model, and run the tests
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Train model
+        working-directory: backend
+        run: python model/train.py
+
+      - name: Run tests
+        working-directory: backend
+        run: python -m pytest tests/ -v
 
   deploy-backend:
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/prod'
     steps:
-      # TODO: write the step that triggers the Render deploy hook
-      #       the URL must be stored as a GitHub secret, not hardcoded here
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --request POST "$RENDER_DEPLOY_HOOK"
